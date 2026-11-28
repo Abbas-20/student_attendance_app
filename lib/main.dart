@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'screens/login_screen.dart';
 import 'services/supabase_config.dart';
 
 Future<void> main() async {
@@ -14,11 +15,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Text('Student Attendance App'),
-        ),
-      ),
+      home: LoginScreen(), // <-- هنا خلينا التطبيق يبدأ من شاشة الدخول
     );
   }
 }
