@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import 'teacher/teacher_home.dart';
+import 'student/student_home.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -53,15 +55,24 @@ class _LoginScreenState extends State<LoginScreen> {
         _errorMessage = 'اسم المستخدم أو كلمة المرور غير صحيحة';
       });
     } else {
-      // نجح الدخول! نظهر رسالة ترحيبية مؤقتة
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('أهلاً بك: ${user.fullName} (${user.role})'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      // التحقق من نوع الحساب والتوجيه تلقائياً حسب طلب المشرفة
+      if (!mounted) return;
 
-      // الخطوة القادمة: هنا سنضع الانتقال لصفحة الطالب أو التدريسي
+      if (user.role == 'teacher') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TeacherHome(user: user),
+          ),
+        );
+      } else if (user.role == 'student') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => StudentHome(user: user),
+          ),
+        );
+      }
     }
   }
 
