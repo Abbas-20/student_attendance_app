@@ -1,8 +1,8 @@
 class UserModel {
-  final int id;
-  final String username;
-  final String fullName;
-  final String role;
+  int id;
+  String username;
+  String fullName;
+  String role;
 
   UserModel({
     required this.id,
@@ -11,7 +11,7 @@ class UserModel {
     required this.role,
   });
 
-  factory UserModel.fromMap(Map<String, dynamic> map) {
+  static UserModel fromMap(Map<String, dynamic> map) {
     return UserModel(
       id: map['id'],
       username: map['username'],
