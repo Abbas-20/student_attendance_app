@@ -3,7 +3,7 @@ import 'supabase_config.dart';
 
 class AuthService {
   Future<UserModel?> login(String username, String password) async {
-    final data = await SupabaseConfig.client
+    var data = await SupabaseConfig.getClient()
         .from('users')
         .select()
         .eq('username', username)
