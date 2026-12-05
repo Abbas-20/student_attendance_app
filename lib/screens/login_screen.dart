@@ -1,75 +1,61 @@
 import 'package:flutter/material.dart';
+import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import 'teacher/teacher_home.dart';
 import 'student/student_home.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
-
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() {
+    return _LoginScreenState();
+  }
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // للتحكم وقراءة النصوص من الحقول
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  TextEditingController usernameController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  AuthService authService = AuthService();
 
-  // كلاس الاتصال بالداتابيز اللي جهزناه سابقاً
-  final AuthService _authService = AuthService();
+  String errorMessage = '';
 
-  // متغيرات لمعرفة حالة التحميل ورسالة الخطأ
-  bool _isLoading = false;
-  String? _errorMessage;
+  void login() async {
+    String username = usernameController.text.trim();
+    String password = passwordController.text.trim();
 
-  // دالة تسجيل الدخول
-  void _login() async {
-    String username = _usernameController.text.trim();
-    String password = _passwordController.text.trim();
-
-    // التأكد من أن الحقول غير فارغة
     if (username.isEmpty || password.isEmpty) {
       setState(() {
-        _errorMessage = 'يرجى ملء جميع الحقول';
+        errorMessage = 'يرجى ملء جميع الحقول';
       });
       return;
     }
 
-    // تفعيل التحميل وتصفير أي خطأ سابق
     setState(() {
-      _isLoading = true;
-      _errorMessage = null;
+      errorMessage = '';
     });
 
-    // إرسال البيانات إلى Supabase
-    final user = await _authService.login(username, password);
-
-    // إيقاف التحميل
-    setState(() {
-      _isLoading = false;
-    });
+    UserModel? user = await authService.login(username, password);
 
     if (user == null) {
-      // الحالة 3 للمشرفة: إظهار خطأ عند إدخال كلمة مرور أو يوزر غلط
       setState(() {
-        _errorMessage = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+        errorMessage = 'اسم المستخدم أو كلمة المرور غير صحيحة';
       });
     } else {
-      // التحقق من نوع الحساب والتوجيه تلقائياً حسب طلب المشرفة
-      if (!mounted) return;
-
       if (user.role == 'teacher') {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => TeacherHome(user: user),
+            builder: (context) {
+              return TeacherHome(user: user);
+            },
           ),
         );
       } else if (user.role == 'student') {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => StudentHome(user: user),
+            builder: (context) {
+              return StudentHome(user: user);
+            },
           ),
         );
       }
@@ -79,24 +65,23 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 35, 55, 115),
+      backgroundColor: Color.fromARGB(255, 35, 55, 115),
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'تسجيل الدخول',
           style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 20, 35, 80),
+        backgroundColor: Color.fromARGB(255, 20, 35, 80),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(height: 30),
+              SizedBox(height: 30),
 
-              // الأيقونة الدائرية فوك (نفس كودك)
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 50.0,
                 backgroundColor: Colors.white,
                 child: Icon(
@@ -106,9 +91,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
 
-              const Text(
+              Text(
                 'Welcome Back',
                 style: TextStyle(
                   color: Colors.white,
@@ -117,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const Text(
+              Text(
                 'نظام الحضور بالباركود',
                 style: TextStyle(
                   color: Colors.white70,
@@ -125,23 +110,22 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 25,
                 width: 250,
                 child: Divider(color: Colors.white),
               ),
 
-              // حقل اسم المستخدم (نفس أسلوبك: Card + ListTile)
               Card(
-                margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                margin: EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.person,
                     color: Color.fromARGB(255, 35, 55, 115),
                   ),
                   title: TextField(
-                    controller: _usernameController,
-                    decoration: const InputDecoration(
+                    controller: usernameController,
+                    decoration: InputDecoration(
                       hintText: 'Username',
                       border: InputBorder.none,
                     ),
@@ -149,18 +133,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              // حقل كلمة المرور (نفس أسلوبك)
               Card(
-                margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                margin: EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.lock,
                     color: Color.fromARGB(255, 35, 55, 115),
                   ),
                   title: TextField(
-                    controller: _passwordController,
+                    controller: passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Password',
                       border: InputBorder.none,
                     ),
@@ -168,38 +151,35 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              // رسالة الخطأ (تظهر بالأحمر في حال كتابة يوزر أو باسورد خطأ)
-              if (_errorMessage != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+              Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text(
+                  errorMessage,
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
+              ),
 
-              // زر تسجيل الدخول (نفس الـ Card الأصفر مالتك)
               Card(
                 color: Colors.amber,
-                margin: const EdgeInsets.fromLTRB(20, 15, 20, 10),
+                margin: EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: SizedBox(
                   width: double.infinity,
                   child: TextButton(
-                    onPressed: _isLoading ? null : _login,
-                    child: _isLoading
-                        ? const CircularProgressIndicator(color: Colors.black)
-                        : const Text(
-                            'Login',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                    onPressed: () {
+                      login();
+                    },
+                    child: Text(
+                      'Login',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ),
