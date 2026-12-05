@@ -5,27 +5,26 @@ import '../login_screen.dart';
 class StudentHome extends StatelessWidget {
   final UserModel user;
 
-  const StudentHome({super.key, required this.user});
+  StudentHome({required this.user});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 35, 55, 115),
+      backgroundColor: Color.fromARGB(255, 35, 55, 115),
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'واجهة الطالب',
           style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 20, 35, 80),
+        backgroundColor: Color.fromARGB(255, 20, 35, 80),
       ),
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // أيقونة الطالب
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 50.0,
                 backgroundColor: Colors.white,
                 child: Icon(
@@ -35,9 +34,9 @@ class StudentHome extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
-              const Text(
+              Text(
                 'مرحباً بك يا طالب',
                 style: TextStyle(
                   color: Colors.white70,
@@ -45,41 +44,40 @@ class StudentHome extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
 
-              // اسم الطالب القادم من الداتابيز
               Text(
                 user.fullName,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 26.0,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 30,
                 width: 250,
                 child: Divider(color: Colors.white),
               ),
 
-              // زر تسجيل الخروج (يرجع لشاشة الدخول)
               Card(
                 color: Colors.redAccent,
-                margin: const EdgeInsets.symmetric(horizontal: 40),
+                margin: EdgeInsets.fromLTRB(40, 0, 40, 0),
                 child: SizedBox(
                   width: double.infinity,
-                  child: TextButton.icon(
+                  child: TextButton(
                     onPressed: () {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const LoginScreen(),
+                          builder: (context) {
+                            return LoginScreen();
+                          },
                         ),
                       );
                     },
-                    icon: const Icon(Icons.logout, color: Colors.white),
-                    label: const Text(
+                    child: Text(
                       'تسجيل خروج',
                       style: TextStyle(
                         color: Colors.white,
