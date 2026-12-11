@@ -69,7 +69,7 @@ class WelcomeScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return LoginScreen();
+                            return LoginScreen(selectedRole: 'teacher');
                           },
                         ),
                       );
@@ -98,7 +98,7 @@ class WelcomeScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return LoginScreen();
+                            return LoginScreen(selectedRole: 'student');
                           },
                         ),
                       );

@@ -5,6 +5,10 @@ import 'teacher/teacher_home.dart';
 import 'student/student_home.dart';
 
 class LoginScreen extends StatefulWidget {
+  final String selectedRole;
+
+  LoginScreen({required this.selectedRole});
+
   @override
   State<LoginScreen> createState() {
     return _LoginScreenState();
@@ -39,24 +43,38 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         errorMessage = 'اسم المستخدم أو كلمة المرور غير صحيحة';
       });
+    } else if (user.role != widget.selectedRole) {
+      setState(() {
+        if (widget.selectedRole == 'teacher') {
+          errorMessage = 'هذا الحساب ليس حساب تدريسي';
+        } else {
+          errorMessage = 'هذا الحساب ليس حساب طالب';
+        }
+      });
     } else {
       if (user.role == 'teacher') {
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
             builder: (context) {
               return TeacherHome(user: user);
             },
           ),
+          (route) {
+            return false;
+          },
         );
       } else if (user.role == 'student') {
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
             builder: (context) {
               return StudentHome(user: user);
             },
           ),
+          (route) {
+            return false;
+          },
         );
       }
     }
@@ -64,12 +82,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String pageTitle = 'تسجيل دخول الطالب';
+    IconData pageIcon = Icons.person;
+    if (widget.selectedRole == 'teacher') {
+      pageTitle = 'تسجيل دخول التدريسي';
+      pageIcon = Icons.school;
+    }
+
     return Scaffold(
       backgroundColor: Color.fromARGB(255, 35, 55, 115),
       appBar: AppBar(
         foregroundColor: Colors.white,
         title: Text(
-          'تسجيل الدخول',
+          pageTitle,
           style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
@@ -86,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 radius: 50.0,
                 backgroundColor: Colors.white,
                 child: Icon(
-                  Icons.person,
+                  pageIcon,
                   size: 50,
                   color: Color.fromARGB(255, 35, 55, 115),
                 ),
