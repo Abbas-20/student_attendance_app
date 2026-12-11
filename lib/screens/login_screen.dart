@@ -67,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: Color.fromARGB(255, 35, 55, 115),
       appBar: AppBar(
+        foregroundColor: Colors.white,
         title: Text(
           'تسجيل الدخول',
           style: TextStyle(color: Colors.white),
