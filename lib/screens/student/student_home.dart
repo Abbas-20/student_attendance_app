@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
-import '../login_screen.dart';
+import '../welcome_screen.dart';
 
 class StudentHome extends StatelessWidget {
   final UserModel user;
@@ -72,7 +72,7 @@ class StudentHome extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return LoginScreen();
+                            return WelcomeScreen();
                           },
                         ),
                       );
