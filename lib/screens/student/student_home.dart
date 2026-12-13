@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
 import '../welcome_screen.dart';
+import 'face_test_screen.dart';
 
 class StudentHome extends StatelessWidget {
   final UserModel user;
@@ -59,6 +60,34 @@ class StudentHome extends StatelessWidget {
                 height: 30,
                 width: 250,
                 child: Divider(color: Colors.white),
+              ),
+
+              Card(
+                color: Colors.amber,
+                margin: EdgeInsets.fromLTRB(40, 0, 40, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return FaceTestScreen(user: user);
+                          },
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'اختبار بصمة الوجه',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
               ),
 
               Card(
