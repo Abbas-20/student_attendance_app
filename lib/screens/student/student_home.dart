@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
+import '../../features/face_auth/face_auth_screen.dart';
 import '../welcome_screen.dart';
-import 'face_test_screen.dart';
 
 class StudentHome extends StatelessWidget {
   final UserModel user;
@@ -73,7 +73,7 @@ class StudentHome extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return FaceTestScreen(user: user);
+                            return FaceAuthScreen(user: user);
                           },
                         ),
                       );

@@ -2,47 +2,46 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../models/user_model.dart';
-import '../../services/face_service.dart';
+import 'face_service.dart';
 
-class FaceTestScreen extends StatefulWidget {
+class FaceAuthScreen extends StatefulWidget {
   final UserModel user;
 
-  FaceTestScreen({required this.user});
+  FaceAuthScreen({required this.user});
 
   @override
-  State<FaceTestScreen> createState() {
-    return _FaceTestScreenState();
+  State<FaceAuthScreen> createState() {
+    return _FaceAuthScreenState();
   }
 }
 
-class _FaceTestScreenState extends State<FaceTestScreen> {
+class _FaceAuthScreenState extends State<FaceAuthScreen> {
   ImagePicker picker = ImagePicker();
   FaceService faceService = FaceService();
 
   String statusMessage = 'اضغط على تسجيل وجهي أولاً، ثم جرّب التحقق من وجهي';
+  Color statusColor = Colors.white;
   Uint8List? selectedImageBytes;
 
-  Future<XFile?> pickPhoto(ImageSource source) async {
+  Future<XFile?> takeCameraPhoto() async {
     try {
       return await picker.pickImage(
-        source: source,
+        source: ImageSource.camera,
         preferredCameraDevice: CameraDevice.front,
         maxWidth: 800,
-        imageQuality: 80,
+        imageQuality: 85,
       );
     } catch (e) {
-      // على Windows الكاميرا غير مدعومة بـ image_picker، فنفتح المعرض تلقائياً
       return await picker.pickImage(
         source: ImageSource.gallery,
         maxWidth: 800,
-        imageQuality: 80,
+        imageQuality: 85,
       );
     }
   }
 
-  void registerUserFace(ImageSource source) async {
-    XFile? photo = await pickPhoto(source);
-
+  void registerUserFace() async {
+    XFile? photo = await takeCameraPhoto();
     if (photo == null) {
       return;
     }
@@ -51,19 +50,24 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
 
     setState(() {
       selectedImageBytes = bytes;
-      statusMessage = 'جاري رفع الصورة وتسجيل بصمة الوجه...';
+      statusColor = Colors.white;
+      statusMessage = 'جاري رفع الصورة وحفظها في قاعدة البيانات...';
     });
 
     String result = await faceService.registerFace(widget.user.id, bytes);
 
     setState(() {
       statusMessage = result;
+      if (result.contains('بنجاح')) {
+        statusColor = Colors.green.shade100;
+      } else {
+        statusColor = Colors.red.shade100;
+      }
     });
   }
 
-  void verifyUserFace(ImageSource source) async {
-    XFile? photo = await pickPhoto(source);
-
+  void verifyUserFace() async {
+    XFile? photo = await takeCameraPhoto();
     if (photo == null) {
       return;
     }
@@ -72,13 +76,19 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
 
     setState(() {
       selectedImageBytes = bytes;
-      statusMessage = 'جاري التحقق من الوجه عبر Face++...';
+      statusColor = Colors.white;
+      statusMessage = 'جاري مطابقة الهوية عبر Face++...';
     });
 
     String result = await faceService.verifyFace(widget.user.id, bytes);
 
     setState(() {
       statusMessage = result;
+      if (result.startsWith('متطابق')) {
+        statusColor = Colors.green.shade100;
+      } else {
+        statusColor = Colors.red.shade100;
+      }
     });
   }
 
@@ -89,7 +99,7 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         title: Text(
-          'اختبار بصمة الوجه',
+          'بصمة الوجه',
           style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
@@ -101,7 +111,6 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
             child: Column(
               children: [
                 SizedBox(height: 20),
-
                 Text(
                   'الطالب: ${widget.user.fullName}',
                   style: TextStyle(
@@ -110,27 +119,18 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 SizedBox(height: 15),
-
-                // عرض آخر صورة تم التقاطها
                 Container(
-                  width: 170,
-                  height: 170,
+                  width: 175,
+                  height: 175,
                   color: Colors.white24,
                   child: selectedImageBytes != null
                       ? Image.memory(selectedImageBytes!, fit: BoxFit.cover)
-                      : Icon(
-                          Icons.face,
-                          size: 90,
-                          color: Colors.white,
-                        ),
+                      : Icon(Icons.face, size: 90, color: Colors.white),
                 ),
-
                 SizedBox(height: 15),
-
-                // مربع عرض النتيجة
                 Card(
+                  color: statusColor,
                   margin: EdgeInsets.fromLTRB(20, 5, 20, 15),
                   child: Padding(
                     padding: EdgeInsets.all(14),
@@ -145,16 +145,14 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
                     ),
                   ),
                 ),
-
-                // زر 1: تسجيل الوجه بالكاميرا
                 Card(
                   color: Colors.amber,
-                  margin: EdgeInsets.fromLTRB(30, 6, 30, 6),
+                  margin: EdgeInsets.fromLTRB(30, 6, 30, 10),
                   child: SizedBox(
                     width: double.infinity,
                     child: TextButton(
                       onPressed: () {
-                        registerUserFace(ImageSource.camera);
+                        registerUserFace();
                       },
                       child: Text(
                         '1. تسجيل وجهي (كاميرا)',
@@ -167,32 +165,17 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
                     ),
                   ),
                 ),
-
-                // زر 1 بديل: تسجيل الوجه من المعرض (للتجربة على الحاسوب)
-                TextButton(
-                  onPressed: () {
-                    registerUserFace(ImageSource.gallery);
-                  },
-                  child: Text(
-                    'أو اختر صورة للتسجيل من المعرض / الحاسوب',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                ),
-
-                SizedBox(height: 10),
-
-                // زر 2: التحقق من الوجه بالكاميرا
                 Card(
                   color: Colors.green,
-                  margin: EdgeInsets.fromLTRB(30, 6, 30, 6),
+                  margin: EdgeInsets.fromLTRB(30, 6, 30, 10),
                   child: SizedBox(
                     width: double.infinity,
                     child: TextButton(
                       onPressed: () {
-                        verifyUserFace(ImageSource.camera);
+                        verifyUserFace();
                       },
                       child: Text(
-                        '2. التحقق من وجهي (كاميرا)',
+                        '2. التحقق من وجهي (Face++)',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -202,18 +185,6 @@ class _FaceTestScreenState extends State<FaceTestScreen> {
                     ),
                   ),
                 ),
-
-                // زر 2 بديل: التحقق من المعرض (للتجربة على الحاسوب)
-                TextButton(
-                  onPressed: () {
-                    verifyUserFace(ImageSource.gallery);
-                  },
-                  child: Text(
-                    'أو اختر صورة للتحقق من المعرض / الحاسوب',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                ),
-
                 SizedBox(height: 20),
               ],
             ),
