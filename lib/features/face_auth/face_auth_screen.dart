@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../models/user_model.dart';
+import 'face_scanner_screen.dart';
 import 'face_service.dart';
 
 class FaceAuthScreen extends StatefulWidget {
@@ -16,42 +16,36 @@ class FaceAuthScreen extends StatefulWidget {
 }
 
 class _FaceAuthScreenState extends State<FaceAuthScreen> {
-  ImagePicker picker = ImagePicker();
   FaceService faceService = FaceService();
 
   String statusMessage = 'اضغط على تسجيل وجهي أولاً، ثم جرّب التحقق من وجهي';
   Color statusColor = Colors.white;
   Uint8List? selectedImageBytes;
 
-  Future<XFile?> takeCameraPhoto() async {
-    try {
-      return await picker.pickImage(
-        source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.front,
-        maxWidth: 800,
-        imageQuality: 85,
-      );
-    } catch (e) {
-      return await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 800,
-        imageQuality: 85,
-      );
-    }
+  // فتح الماسح الدائري الحي واستلام الصورة بعد نجاح التحديات العشوائية
+  Future<Uint8List?> openLiveScanner() async {
+    Uint8List? bytes = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return FaceScannerScreen();
+        },
+      ),
+    );
+    return bytes;
   }
 
+  // 1. تسجيل وجه الطالب (ماسح حي ثم حفظ في Supabase)
   void registerUserFace() async {
-    XFile? photo = await takeCameraPhoto();
-    if (photo == null) {
+    Uint8List? bytes = await openLiveScanner();
+    if (bytes == null) {
       return;
     }
-
-    Uint8List bytes = await photo.readAsBytes();
 
     setState(() {
       selectedImageBytes = bytes;
       statusColor = Colors.white;
-      statusMessage = 'جاري رفع الصورة وحفظها في قاعدة البيانات...';
+      statusMessage = 'نجح فحص الحيوية! جاري حفظ الصورة في قاعدة البيانات...';
     });
 
     String result = await faceService.registerFace(widget.user.id, bytes);
@@ -66,18 +60,17 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
     });
   }
 
+  // 2. التحقق من وجه الطالب (ماسح حي ثم مطابقة عبر Face++)
   void verifyUserFace() async {
-    XFile? photo = await takeCameraPhoto();
-    if (photo == null) {
+    Uint8List? bytes = await openLiveScanner();
+    if (bytes == null) {
       return;
     }
-
-    Uint8List bytes = await photo.readAsBytes();
 
     setState(() {
       selectedImageBytes = bytes;
       statusColor = Colors.white;
-      statusMessage = 'جاري مطابقة الهوية عبر Face++...';
+      statusMessage = 'نجح فحص الحيوية! جاري مطابقة الهوية عبر Face++...';
     });
 
     String result = await faceService.verifyFace(widget.user.id, bytes);
@@ -99,7 +92,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
       appBar: AppBar(
         foregroundColor: Colors.white,
         title: Text(
-          'بصمة الوجه',
+          'بصمة الوجه (حيوية + Face++)',
           style: TextStyle(color: Colors.white),
         ),
         centerTitle: true,
@@ -111,6 +104,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
             child: Column(
               children: [
                 SizedBox(height: 20),
+
                 Text(
                   'الطالب: ${widget.user.fullName}',
                   style: TextStyle(
@@ -119,16 +113,24 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 SizedBox(height: 15),
+
                 Container(
                   width: 175,
                   height: 175,
                   color: Colors.white24,
                   child: selectedImageBytes != null
                       ? Image.memory(selectedImageBytes!, fit: BoxFit.cover)
-                      : Icon(Icons.face, size: 90, color: Colors.white),
+                      : Icon(
+                          Icons.face,
+                          size: 90,
+                          color: Colors.white,
+                        ),
                 ),
+
                 SizedBox(height: 15),
+
                 Card(
                   color: statusColor,
                   margin: EdgeInsets.fromLTRB(20, 5, 20, 15),
@@ -145,6 +147,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                     ),
                   ),
                 ),
+
                 Card(
                   color: Colors.amber,
                   margin: EdgeInsets.fromLTRB(30, 6, 30, 10),
@@ -155,7 +158,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                         registerUserFace();
                       },
                       child: Text(
-                        '1. تسجيل وجهي (كاميرا)',
+                        '1. تسجيل وجهي (ماسح حي)',
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 18,
@@ -165,6 +168,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                     ),
                   ),
                 ),
+
                 Card(
                   color: Colors.green,
                   margin: EdgeInsets.fromLTRB(30, 6, 30, 10),
@@ -175,7 +179,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                         verifyUserFace();
                       },
                       child: Text(
-                        '2. التحقق من وجهي (Face++)',
+                        '2. التحقق من وجهي (حيوية + Face++)',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -185,6 +189,7 @@ class _FaceAuthScreenState extends State<FaceAuthScreen> {
                     ),
                   ),
                 ),
+
                 SizedBox(height: 20),
               ],
             ),
