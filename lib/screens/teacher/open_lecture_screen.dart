@@ -4,6 +4,7 @@ import '../../models/section_model.dart';
 import '../../models/subject_model.dart';
 import '../../models/user_model.dart';
 import '../../services/supabase_config.dart';
+import '../../widgets/home_app_bar.dart';
 
 class OpenLectureScreen extends StatefulWidget {
   final UserModel teacher;
@@ -110,12 +111,7 @@ class _OpenLectureScreenState extends State<OpenLectureScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: Text('فتح محاضرة جديدة'),
-      ),
+      appBar: buildHomeAppBar(context, 'فتح محاضرة جديدة'),
       body: SafeArea(
         child: isLoading
             ? Center(

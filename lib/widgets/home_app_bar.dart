@@ -17,13 +17,16 @@ AppBar buildHomeAppBar(BuildContext context, String title) {
               SnackBar(content: Text('الإعدادات — قريباً')),
             );
           } else if (value == 'logout') {
-            Navigator.pushReplacement(
+            Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
                 builder: (context) {
                   return WelcomeScreen();
                 },
               ),
+              (route) {
+                return false;
+              },
             );
           }
         },
