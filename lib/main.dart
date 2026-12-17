@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_attendance_app/screens/welcome_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/supabase_config.dart';
 
 Future<void> main() async {
@@ -13,6 +13,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
       home: WelcomeScreen(),
     );
   }
