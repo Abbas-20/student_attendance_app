@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../models/user_model.dart';
 import '../welcome_screen.dart';
 
@@ -10,81 +11,101 @@ class StudentHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 35, 55, 115),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          'واجهة الطالب',
-          style: TextStyle(color: Colors.white),
-        ),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         centerTitle: true,
-        backgroundColor: Color.fromARGB(255, 20, 35, 80),
+        title: Text('واجهة الطالب'),
+        actions: [
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert, color: Colors.white),
+            onSelected: (value) {
+              if (value == 'settings') {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('الإعدادات — قريباً')),
+                );
+              } else if (value == 'logout') {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return WelcomeScreen();
+                    },
+                  ),
+                );
+              }
+            },
+            itemBuilder: (context) {
+              return [
+                PopupMenuItem(
+                  value: 'settings',
+                  child: Text('الإعدادات'),
+                ),
+                PopupMenuItem(
+                  value: 'logout',
+                  child: Text(
+                    'تسجيل خروج',
+                    style: TextStyle(color: AppColors.danger),
+                  ),
+                ),
+              ];
+            },
+          ),
+        ],
       ),
       body: SafeArea(
-        child: Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 50.0,
-                backgroundColor: Colors.white,
-                child: Icon(
-                  Icons.person,
-                  size: 50,
-                  color: Color.fromARGB(255, 35, 55, 115),
-                ),
-              ),
-
-              SizedBox(height: 20),
-
-              Text(
-                'مرحباً بك يا طالب',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 18.0,
-                ),
-              ),
-
-              SizedBox(height: 8),
-
-              Text(
-                user.fullName,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26.0,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              SizedBox(
-                height: 30,
-                width: 250,
-                child: Divider(color: Colors.white),
-              ),
-
+              // بطاقة الترحيب
               Card(
-                color: Colors.redAccent,
-                margin: EdgeInsets.fromLTRB(40, 0, 40, 0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return WelcomeScreen();
-                          },
+                color: AppColors.primary,
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 32,
+                        backgroundColor: Colors.white,
+                        child: Icon(
+                          Icons.person,
+                          size: 34,
+                          color: AppColors.primary,
                         ),
-                      );
-                    },
-                    child: Text(
-                      'تسجيل خروج',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
                       ),
-                    ),
+                      SizedBox(width: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'مرحباً بك يا طالب',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 15,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            user.fullName,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'الرقم الجامعي: ${user.username}',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
