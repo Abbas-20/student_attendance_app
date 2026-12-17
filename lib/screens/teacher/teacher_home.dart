@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/user_model.dart';
-import '../welcome_screen.dart';
+import '../../widgets/home_app_bar.dart';
 
 class TeacherHome extends StatelessWidget {
   final UserModel user;
@@ -12,48 +12,7 @@ class TeacherHome extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: Text('واجهة التدريسي'),
-        actions: [
-          PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: Colors.white),
-            onSelected: (value) {
-              if (value == 'settings') {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('الإعدادات — قريباً')),
-                );
-              } else if (value == 'logout') {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return WelcomeScreen();
-                    },
-                  ),
-                );
-              }
-            },
-            itemBuilder: (context) {
-              return [
-                PopupMenuItem(
-                  value: 'settings',
-                  child: Text('الإعدادات'),
-                ),
-                PopupMenuItem(
-                  value: 'logout',
-                  child: Text(
-                    'تسجيل خروج',
-                    style: TextStyle(color: AppColors.danger),
-                  ),
-                ),
-              ];
-            },
-          ),
-        ],
-      ),
+      appBar: buildHomeAppBar(context, 'واجهة التدريسي'),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(20),
