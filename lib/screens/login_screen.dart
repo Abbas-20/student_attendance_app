@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_colors.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import 'teacher/teacher_home.dart';
@@ -90,40 +91,38 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 35, 55, 115),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        title: Text(
-          pageTitle,
-          style: TextStyle(color: Colors.white),
-        ),
         centerTitle: true,
-        backgroundColor: Color.fromARGB(255, 20, 35, 80),
+        title: Text(pageTitle),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(height: 30),
+              SizedBox(height: 20),
 
               CircleAvatar(
-                radius: 50.0,
-                backgroundColor: Colors.white,
+                radius: 48,
+                backgroundColor: AppColors.primarySoft,
                 child: Icon(
                   pageIcon,
-                  size: 50,
-                  color: Color.fromARGB(255, 35, 55, 115),
+                  size: 48,
+                  color: AppColors.primary,
                 ),
               ),
 
               SizedBox(height: 15),
 
               Text(
-                'Welcome Back',
+                'أهلاً بعودتك',
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28.0,
+                  color: AppColors.textMain,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -131,28 +130,26 @@ class _LoginScreenState extends State<LoginScreen> {
               Text(
                 'نظام الحضور بالباركود',
                 style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16.0,
+                  color: AppColors.textSub,
+                  fontSize: 16,
                 ),
               ),
 
               SizedBox(
                 height: 25,
-                width: 250,
-                child: Divider(color: Colors.white),
+                width: 220,
+                child: Divider(color: AppColors.textSub),
               ),
 
               Card(
-                margin: EdgeInsets.fromLTRB(20, 8, 20, 8),
+                color: Colors.white,
+                margin: EdgeInsets.fromLTRB(10, 8, 10, 8),
                 child: ListTile(
-                  leading: Icon(
-                    Icons.person,
-                    color: Color.fromARGB(255, 35, 55, 115),
-                  ),
+                  leading: Icon(Icons.person, color: AppColors.primary),
                   title: TextField(
                     controller: usernameController,
                     decoration: InputDecoration(
-                      hintText: 'Username',
+                      hintText: 'اسم المستخدم أو الرقم الجامعي',
                       border: InputBorder.none,
                     ),
                   ),
@@ -160,17 +157,15 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
 
               Card(
-                margin: EdgeInsets.fromLTRB(20, 8, 20, 8),
+                color: Colors.white,
+                margin: EdgeInsets.fromLTRB(10, 8, 10, 8),
                 child: ListTile(
-                  leading: Icon(
-                    Icons.lock,
-                    color: Color.fromARGB(255, 35, 55, 115),
-                  ),
+                  leading: Icon(Icons.lock, color: AppColors.primary),
                   title: TextField(
                     controller: passwordController,
                     obscureText: true,
                     decoration: InputDecoration(
-                      hintText: 'Password',
+                      hintText: 'كلمة المرور',
                       border: InputBorder.none,
                     ),
                   ),
@@ -178,32 +173,35 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
 
               Padding(
-                padding: EdgeInsets.all(8.0),
+                padding: EdgeInsets.all(8),
                 child: Text(
                   errorMessage,
                   style: TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 16,
+                    color: AppColors.danger,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
 
               Card(
-                color: Colors.amber,
-                margin: EdgeInsets.fromLTRB(20, 10, 20, 10),
+                color: AppColors.primary,
+                margin: EdgeInsets.fromLTRB(10, 8, 10, 8),
                 child: SizedBox(
                   width: double.infinity,
                   child: TextButton(
                     onPressed: () {
                       login();
                     },
-                    child: Text(
-                      'Login',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                    child: Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Text(
+                        'تسجيل الدخول',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
